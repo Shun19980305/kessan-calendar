@@ -1465,7 +1465,7 @@ const RAW=`
 1217|8972|KDX不動産投資法人|REIT||578|3.68||1.23
 1218|3476|投資法人みらい|REIT||634|||1.34
 `;
-// 発表済み資料のPDF: 日付|コード|決算短信|決算説明(値は 公開日/資料番号。18桁はIRBANK、14桁はYahoo!ファイナンスの保管先)
+// 発表済み資料のPDF: 日付|コード|決算短信|決算説明(値は 公開日/資料番号 または公式HTTPS PDF URL。18桁はIRBANK、14桁はYahoo!ファイナンスの保管先)
 const DOCS_RAW=`
 1113|7182|20261113/140120261112576332|20261113/140120261112576388
 1113|8306|20261113/140120261112577371|
@@ -1478,10 +1478,12 @@ const DOCS_RAW=`
 1116|8952|20261116/20261116581116|20261116/20261116581115
 1119|8725|20261119/140120261113580268|20261119/140120261113580282
 1126|2590|20261126/20261126586465|20261126/20261126586402
+1130|4369|https://www.trichemical.com/ir/pdf/20261130.pdf|
+1203|8057|https://azcms.ir-service.net/DATA/8057/ir/140120261203591159.pdf|
 `;
 const DOCS={};
 DOCS_RAW.trim().split("\n").forEach(l=>{const [d,code,t,s]=l.split("|");DOCS["2026-"+d.slice(0,2)+"-"+d.slice(2)+"|"+code]={t,s};});
-const docUrl=v=>(v.split("/")[1].length===18?"https://f.irbank.net/pdf/":"https://finance-frontend-pc-dist.west.edge.storage-yahoo.jp/disclosure/")+v+".pdf";
+const docUrl=v=>v.startsWith("https://")?v:(v.split("/")[1].length===18?"https://f.irbank.net/pdf/":"https://finance-frontend-pc-dist.west.edge.storage-yahoo.jp/disclosure/")+v+".pdf";
 const TYPE={"本":"本決算","1Q":"第1四半期","2Q":"第2四半期","3Q":"第3四半期","REIT":"REIT"};
 const f=v=>v===""?null:Number(v);
 const DATA={};
