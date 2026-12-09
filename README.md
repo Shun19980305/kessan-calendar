@@ -25,3 +25,14 @@ python3 -B scripts/update_disclosures.py --date 2026-12-03 --code 8057 --dry-run
 ```
 
 実データ取得には `pdftotext`（Poppler）が必要です。2つ目のコマンドは、対象行に決算短信リンクが未登録の `index.html` で実行します。初期登録後の再検証には、変更前の `index.html` を別ファイルに保存し、`--index` で指定できます。
+
+## 公開決算カレンダーJSON v1
+
+- [イベントと確認済み資料のJSON](https://shun19980305.github.io/kessan-calendar/earnings/v1/index.json)
+- [JSON Schema](https://shun19980305.github.io/kessan-calendar/earnings/v1/schema.json)
+
+GitHub Pagesの静的JSONです。日付・コード検索はクライアント側で行います。例えばDotへ「上記JSONの `schema_version` が1で `stale_after` を過ぎていないことを確認し、`calendar_date="2026-11-30"` かつ `code="4369"` の行を抽出してください。資料を読む場合は `document_status="verified"` の `pdf_url` を使用してください」と指定します。証券コードは文字列です。発表日が確定済みの資料だけで検索する場合は `publication_date` を使います。
+
+`calendar_date` と `calendar_period` はカレンダーの予定情報です。確認できた発表日と対象期を `publication_date` と `fiscal_period` に掲載します。状態は `verified`（確認済み）、`not_listed`（未掲載）、`unverified_link`（画面上のリンクはあるが、このJSONの一次資料確認対象外）です。未確認の値は `null`、訂正資料の有無を確認できない場合は `unknown` です。既知の場合だけ `official_ir_url` を掲載します。発行元を確認済みのPDFだけをJSONの直リンクに掲載します。
+
+`generated_at` はJSONの生成時刻、資料の `last_updated_at` は確認時刻です。取得・照合またはスキーマ検証の失敗時はPagesの更新を止め、前回成功した公開内容を保持します。新しいビルドがない場合に現在の情報と誤認しないよう、利用側で `stale_after` と `calendar_year` を確認してください。既存のHTML・PDFボタン・平日の更新スケジュールと同じPagesデプロイで配信します。公開JSONの項目には予定・資料のメタデータのみを含め、株価・財務指標や非公開分析は含めません。

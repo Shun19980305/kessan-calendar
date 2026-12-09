@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Public earnings calendar index v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "calendar_year",
+    "generated_at",
+    "stale_after",
+    "source_revision",
+    "documents"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "calendar_year": {
+      "const": 2026
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "stale_after": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "documents": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "company_name",
+          "calendar_date",
+          "publication_date",
+          "fiscal_period",
+          "calendar_period",
+          "document_type",
+          "pdf_url",
+          "official_ir_url",
+          "correction_status",
+          "last_updated_at",
+          "document_status"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9A-Z]{4}$"
+          },
+          "company_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "calendar_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "publication_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fiscal_period": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "calendar_period": {
+            "enum": [
+              "本",
+              "1Q",
+              "2Q",
+              "3Q",
+              "REIT"
+            ]
+          },
+          "document_type": {
+            "enum": [
+              "earnings_release",
+              "presentation"
+            ]
+          },
+          "pdf_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "official_ir_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correction_status": {
+            "enum": [
+              "unknown",
+              "initial",
+              "correction"
+            ]
+          },
+          "last_updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "document_status": {
+            "enum": [
+              "verified",
+              "not_listed",
+              "unverified_link"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "document_status": {
+                  "const": "verified"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "publication_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "pdf_url": {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^https://"
+                },
+                "fiscal_period": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "last_updated_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "publication_date": {
+                  "type": "null"
+                },
+                "pdf_url": {
+                  "type": "null"
+                },
+                "fiscal_period": {
+                  "type": "null"
+                },
+                "last_updated_at": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
