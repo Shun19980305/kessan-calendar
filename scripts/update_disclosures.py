@@ -397,7 +397,9 @@ def pending_events(events, docs, today, day=None, code=None):
     return sorted(eligible, key=lambda event: (event.day < recent, -event.day.toordinal(), event.code))
 
 
-def discover(events, tdnet_key):
+def discover(events, tdnet_key, *, source_errors=None):
+    if source_errors is None:
+        source_errors = []
     indexes = {}
     updates = {}
     unsupported = set()
@@ -416,6 +418,7 @@ def discover(events, tdnet_key):
                 indexes[event.code] = issuer_reports(source)
             except (ValueError, KeyError, TypeError):
                 # Do not log untrusted response values or signed URLs.
+                source_errors.append("issuer_index")
                 LOG.warning("%s issuer index could not be read", log_key)
                 indexes[event.code] = set()
         verified = set()
@@ -429,6 +432,7 @@ def discover(events, tdnet_key):
                 verified.add(url)
             except (ValueError, KeyError, TypeError) as error:
                 detail = str(error) if isinstance(error, SourceError) else type(error).__name__
+                source_errors.append("issuer_pdf")
                 LOG.warning("%s rejected issuer PDF (%s)", log_key, detail)
         if len(verified) != 1:
             LOG.warning("%s has %d verified issuer PDFs, leaving entry pending", log_key, len(verified))
@@ -438,6 +442,7 @@ def discover(events, tdnet_key):
                 verify_tdnet(event, period, tdnet_key)
             except (ValueError, KeyError, TypeError) as error:
                 detail = str(error) if isinstance(error, SourceError) else type(error).__name__
+                source_errors.append("tdnet")
                 LOG.warning("%s TDnet validation failed (%s), leaving entry pending", log_key, detail)
                 continue
         updates[event.key] = verified.pop()
@@ -455,6 +460,7 @@ def main():
     parser.add_argument("--code", help="only check this calendar code")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--require-match", action="store_true", help="fail unless a new link is verified")
+    parser.add_argument("--source-errors", type=Path, help="write the number of source validation failures")
     args = parser.parse_args()
     if args.code and not re.fullmatch(CODE, args.code):
         parser.error("--code must be a four-character issuer code")
@@ -466,7 +472,10 @@ def main():
     tdnet_key = os.environ.get("TDNET_API_KEY")
     LOG.info("%d pending calendar rows through %s JST, TDnet %s",
              len(pending), today - timedelta(days=1), "enabled" if tdnet_key else "unconfigured")
-    updates = discover(pending, tdnet_key)
+    source_errors = []
+    updates = discover(pending, tdnet_key, source_errors=source_errors)
+    if args.source_errors:
+        args.source_errors.write_text(str(len(source_errors)) + "\n", encoding="ascii")
     if not updates:
         LOG.info("No verified additions")
         return int(args.require_match)

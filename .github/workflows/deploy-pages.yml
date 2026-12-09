@@ -47,6 +47,7 @@ jobs:
       contents: write
     outputs:
       revision: ${{ steps.commit.outputs.sha }}
+      source_errors: ${{ steps.discovery.outputs.source_errors }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -59,9 +60,12 @@ jobs:
             sudo apt-get install --no-install-recommends -y poppler-utils
           fi
       - name: Find and verify missing earnings releases
+        id: discovery
         env:
           TDNET_API_KEY: ${{ secrets.TDNET_API_KEY }}
-        run: python3 -B scripts/update_disclosures.py
+        run: |
+          python3 -B scripts/update_disclosures.py --source-errors "$RUNNER_TEMP/source-errors"
+          echo "source_errors=$(cat "$RUNNER_TEMP/source-errors")" >> "$GITHUB_OUTPUT"
       - name: Commit verified links when changed
         id: commit
         env:
@@ -110,9 +114,15 @@ jobs:
         id: stage
         env:
           EXPECTED_REVISION: ${{ needs.update.outputs.revision || needs.test.outputs.revision }}
+          SOURCE_ERRORS: ${{ needs.update.outputs.source_errors }}
         run: |
           if [ "$(git rev-parse HEAD)" != "$EXPECTED_REVISION" ]; then
             echo "Main advanced during the run. Its newer revision will be tested by its own workflow."
+            exit 0
+          fi
+          if [ -n "$SOURCE_ERRORS" ] && [ "$SOURCE_ERRORS" != 0 ]; then
+            echo "## 公開データ据え置き" >> "$GITHUB_STEP_SUMMARY"
+            echo "資料元の取得・検証失敗 ${SOURCE_ERRORS}件。前回正常な公開スナップショットを維持します。" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           python3 -B scripts/build_earnings_json.py --revision "$EXPECTED_REVISION" --output _site/earnings/v1/index.json
