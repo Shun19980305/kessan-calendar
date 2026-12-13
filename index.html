@@ -151,7 +151,7 @@ footer{color:var(--muted);font-size:12px;display:flex;flex-direction:column;gap:
 </section>
 
 <footer>
-  <span>収録範囲は2026年10月1日〜12月18日、時価総額500億円以上の東証上場銘柄(2026年12月4日時点の発表予定データ)。9月30日は出典ページを読めず未収録、12月19日以降は出典に未掲載です。日程は変更されることがあり、時刻は過去実績にもとづく目安です。</span>
+  <span>収録範囲は2026年10月1日〜2027年1月22日、時価総額500億円以上の東証上場銘柄(2026年12月4日時点の発表予定データ)。9月30日は出典ページを読めず未収録、12月19日以降は出典に未掲載です。日程は変更されることがあり、時刻は過去実績にもとづく目安です。</span>
   <span>銘柄・時価総額・PER・ROE・ROAの出典は IRBANK の決算発表スケジュール。「決算短信 PDF」「決算説明 PDF」は資料を取得できた銘柄にだけ出ます(現在は一部の銘柄のみ)。押すと新しいタブでPDFが開くので、そこで保存してください。ボタンのない銘柄は「開示PDF一覧を開く」(Yahoo!ファイナンスの適時開示一覧)か IRBANK から探せます。開いたリンクの印はこのブラウザの中だけに残ります。</span>
   <span>当日の全開示は <a href="https://www.jpx.co.jp/listing/disclosure/index.html" target="_blank" rel="noopener">JPX 適時開示情報閲覧サービス</a>(直近31日分)で確認できます。</span>
 </footer>
@@ -1581,15 +1581,16 @@ const DOCS_RAW=`
 1201|2593|https://www.itoen.co.jp/wp-content/uploads/2026/12/20261201_all.pdf|
 1204|9678|https://www.kanamoto.co.jp/static/pressrelease/2026/pdf/261204_1.pdf|
 `;
-const DOCS={};
-DOCS_RAW.trim().split("\n").forEach(l=>{const [d,code,t,s]=l.split("|");DOCS["2026-"+d.slice(0,2)+"-"+d.slice(2)+"|"+code]={t,s};});
+const yearForMMDD=m=>m==="01"?2027:2026;
+   const DOCS={};
+DOCS_RAW.trim().split("\n").forEach(l=>{const [d,code,t,s]=l.split("|");DOCS[yearForMMDD(d.slice(0,2))+"-"+d.slice(0,2)+"-"+d.slice(2)+"|"+code]={t,s};});
 const docUrl=v=>v.startsWith("https://")?v:(v.split("/")[1].length===18?"https://f.irbank.net/pdf/":"https://finance-frontend-pc-dist.west.edge.storage-yahoo.jp/disclosure/")+v+".pdf";
 const TYPE={"本":"本決算","1Q":"第1四半期","2Q":"第2四半期","3Q":"第3四半期","REIT":"REIT"};
 const f=v=>v===""?null:Number(v);
 const DATA={};
 RAW.trim().split("\n").forEach(l=>{
   const [d,code,name,type,time,cap,per,roe,roa]=l.split("|");
-  const key="2026-"+d.slice(0,2)+"-"+d.slice(2);
+  const key=yearForMMDD(d.slice(0,2))+"-"+d.slice(0,2)+"-"+d.slice(2);
   (DATA[key]=DATA[key]||[]).push({code,name,type,time,cap:f(cap),per:f(per),roe:f(roe),roa:f(roa)});
 });
 
