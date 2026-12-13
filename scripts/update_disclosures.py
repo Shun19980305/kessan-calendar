@@ -22,7 +22,9 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zoneinfo import ZoneInfo
 
 
-CALENDAR_YEAR = 2026  # RAW and DOCS_RAW both use MMDD keys for 2026.
+CALENDAR_YEAR = 2026  # RAW and DOCS_RAW use MMDD keys for Dec 2026-Jan 2027.
+CALENDAR_END_YEAR = 2027
+def calendar_year_for_month(month): return CALENDAR_END_YEAR if month == 1 else CALENDAR_YEAR
 CODE = r"[0-9A-Z]{4}"
 TEMPLATE = r"(?m)^const {}=`\n([^`]*?)^`;$"
 QUARTER_OFFSETS = {"1Q": 9, "2Q": 6, "3Q": 3, "本": 0}
@@ -346,7 +348,7 @@ def read_calendar(html):
         day, code, _, kind, *_ = row.split("|")
         if not re.fullmatch(CODE, code) or not re.fullmatch(r"\d{4}", day):
             raise ValueError("invalid calendar key")
-        event = Event(date(CALENDAR_YEAR, int(day[:2]), int(day[2:])), code, kind)
+        event = Event(date(calendar_year_for_month(int(day[:2])), int(day[:2]), int(day[2:])), code, kind)
         if event.key in events:
             raise ValueError("duplicate calendar key")
         events[event.key] = event
