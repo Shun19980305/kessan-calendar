@@ -105,7 +105,7 @@ def build(html,revision,now,reviewed,*,verify=verify_new):
             if url in seen:
                 raise ValueError("確認済みPDFの重複")
             seen.add(url)
-    result={"schema_version":1,"calendar_year":existing.CALENDAR_YEAR,"generated_at":stamp,
+    result={"schema_version":1,"calendar_year":existing.CALENDAR_YEAR,"calendar_years":sorted({int(row["calendar_date"][:4])for row in output}),"generated_at":stamp,
             "stale_after":(now+timedelta(hours=96)).astimezone(timezone.utc).isoformat(),
             "source_revision":revision,"documents":output}
     validator=Draft202012Validator(json.loads(SCHEMA.read_text()),format_checker=FormatChecker())
